@@ -29,6 +29,7 @@ export default function FounderDashboard() {
   const [logs, setLogs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [commissionOpen, setCommissionOpen] = useState(false);
+  const [selectedDropForPreview, setSelectedDropForPreview] = useState<any | null>(null);
 
   // Form state
   const [dropTitle, setDropTitle] = useState('');
@@ -341,7 +342,11 @@ export default function FounderDashboard() {
                 const isDispatched = qikinkTask?.status === 'completed';
 
                 return (
-                  <div key={drop.id} className="bg-[#12141c] border border-[#1c202d] hover:border-[#2d3448] p-3.5 rounded-lg flex items-center justify-between gap-3 transition">
+                  <div
+                    key={drop.id}
+                    onClick={() => setSelectedDropForPreview(drop)}
+                    className="bg-[#12141c] border border-[#1c202d] hover:border-[#ff4655]/60 cursor-pointer p-3.5 rounded-lg flex items-center justify-between gap-3 transition group"
+                  >
                     <div className="flex items-center gap-3">
                       {art?.storage_url ? (
                         <img
@@ -480,6 +485,91 @@ export default function FounderDashboard() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* AUTONOMOUS CUSTOMER STOREFRONT & SCAN EXPERIENCE MODAL */}
+      {selectedDropForPreview && (
+        <div className="fixed inset-0 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 z-50">
+          <div className="bg-[#0f1118] border border-[#2b3347] max-w-2xl w-full p-6 rounded-xl shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-4 border-b border-[#1f2637]">
+              <div>
+                <span className="text-[10px] font-mono uppercase bg-[#00f0ff]/15 text-[#00f0ff] px-2 py-0.5 rounded font-bold">
+                  Autonomous Storefront Page
+                </span>
+                <h3 className="text-xl font-black text-white mt-1">
+                  {selectedDropForPreview.title}
+                </h3>
+              </div>
+              <button
+                onClick={() => setSelectedDropForPreview(null)}
+                className="text-neutral-400 hover:text-white p-1 rounded font-bold text-sm"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 my-6">
+              {/* Image Preview */}
+              <div>
+                {(() => {
+                  const art = artifacts.find((a) => a.drop_id === selectedDropForPreview.id && a.storage_url);
+                  return art?.storage_url ? (
+                    <img
+                      src={art.storage_url}
+                      alt={selectedDropForPreview.title}
+                      className="w-full h-64 object-cover rounded-lg border border-[#232b3d] shadow-lg"
+                    />
+                  ) : (
+                    <div className="w-full h-64 bg-[#141824] rounded-lg border border-[#222a3d] flex items-center justify-center text-neutral-500">
+                      <Shirt className="w-12 h-12" />
+                    </div>
+                  );
+                })()}
+                <div className="mt-2 text-center text-[11px] font-mono text-neutral-400">
+                  Phygital QR Slug: <code className="text-[#00f0ff]">cwc.io/{selectedDropForPreview.qr_code_slug}</code>
+                </div>
+              </div>
+
+              {/* Product Specs Engineered by Agents */}
+              <div className="space-y-3">
+                <div>
+                  <span className="text-2xl font-black text-[#e5b869]">₹1,999</span>
+                  <span className="text-xs text-neutral-400 ml-2">Pre-Order • Limited Mythic Drop</span>
+                </div>
+
+                <div className="bg-[#141824] p-3 rounded border border-[#1e2536] text-xs space-y-1.5">
+                  <div className="font-bold text-white uppercase text-[11px] tracking-wider text-[#ff4655]">
+                    Tech Pack Specs (Garment Dept):
+                  </div>
+                  <div className="text-neutral-300">• 280 GSM Heavyweight French Terry Cotton</div>
+                  <div className="text-neutral-300">• Oversized Drop-Shoulder Boxy Streetwear Fit</div>
+                  <div className="text-neutral-300">• High-Density Direct-to-Garment (DTG) Print</div>
+                  <div className="text-neutral-300">• Woven CWC Phygital QR Smart Label on Hem</div>
+                </div>
+
+                <div className="bg-[#141824] p-3 rounded border border-[#1e2536] text-xs">
+                  <div className="font-bold text-white uppercase text-[11px] tracking-wider text-[#00f0ff] mb-1">
+                    SCAN • Mythic Lore (Storytelling Dept):
+                  </div>
+                  <p className="text-neutral-300 text-[11px] leading-relaxed">
+                    {artifacts.find((a) => a.drop_id === selectedDropForPreview.id && a.artifact_type === 'lore_document')?.content_text ||
+                      `Reimagining ${selectedDropForPreview.mythology_figure} with hyper-kinetic anime styling for the Indian streetwear culture.`}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-4 border-t border-[#1f2637] flex items-center justify-between text-xs text-neutral-400">
+              <span>Maintained autonomously by CWC AI Departments</span>
+              <button
+                onClick={() => setSelectedDropForPreview(null)}
+                className="bg-[#ff4655] hover:bg-[#e03d4b] text-white font-bold px-4 py-2 rounded text-xs uppercase"
+              >
+                Close Preview
+              </button>
+            </div>
           </div>
         </div>
       )}
